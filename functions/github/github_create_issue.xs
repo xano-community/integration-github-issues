@@ -14,9 +14,9 @@ function "github_create_issue" {
         title: $input.title
       }
     }
-    var.update $params { value = $params|set_ifnotnull:"body":$input.body }
-    var.update $params { value = $params|set_ifnotnull:"labels":$input.labels }
-    var.update $params { value = $params|set_ifnotnull:"assignees":$input.assignees }
+    var.update $params { value = $params|set_ifnotempty:"body":$input.body }
+    var.update $params { value = $params|set_ifnotempty:"labels":$input.labels }
+    var.update $params { value = $params|set_ifnotempty:"assignees":$input.assignees }
 
     api.request {
       url = "https://api.github.com/repos/" ~ $input.owner ~ "/" ~ $input.repo ~ "/issues"
@@ -30,7 +30,7 @@ function "github_create_issue" {
 
     precondition ($api_result.response.status == 201) {
       error_type = "standard"
-      error = "GitHub API error: " ~ $api_result.response.result
+      error = "GitHub API error: " ~ ($api_result.response.result|json_encode)
     }
 
     var $result { value = $api_result.response.result }

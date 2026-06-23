@@ -16,7 +16,7 @@ function "github_create_webhook" {
         content_type: $input.content_type
       }
     }
-    var.update $config { value = $config|set_ifnotnull:"secret":$input.secret }
+    var.update $config { value = $config|set_ifnotempty:"secret":$input.secret }
 
     var $events { value = $input.events ?? ["push"] }
 
@@ -41,7 +41,7 @@ function "github_create_webhook" {
 
     precondition ($api_result.response.status == 201) {
       error_type = "standard"
-      error = "GitHub API error: " ~ $api_result.response.result
+      error = "GitHub API error: " ~ ($api_result.response.result|json_encode)
     }
 
     var $result { value = $api_result.response.result }
